@@ -19,17 +19,17 @@ FETCH FIRST
     ]
 
     it "executes SQLite fetch, offset and zero-count pages" [
-        db: open.sqlite ":memory:"
+        db: connect.sqlite ":memory:"
         failure: try [
             ignored: sqliteExecute db sql [create :books -> column id :integer]
             ignored: sqliteExecute db sql [insert :books [columns id row [1] row [2] row [3]]]
-            expects.be: 'equal? @[sqliteExecute db sql [from :books select id order id fetch.skip: 1 1] [["2"]]]
-            expects.be: 'equal? @[sqliteExecute db sql [from :books select id order id fetch 1 offset 2] [["3"]]]
+            expects.be: 'equal? @[sqliteExecute db sql [from :books select id order id fetch.skip: 1 1] [[2]]]
+            expects.be: 'equal? @[sqliteExecute db sql [from :books select id order id fetch 1 offset 2] [[3]]]
             expects.be: 'equal? @[sqliteExecute db sql [from :books select id order id fetch 0] []]
             ignored: sqliteExecute db sql [create.view :page [from :books select id order id fetch.skip: 1 1]]
-            expects.be: 'equal? @[sqliteExecute db sql [from :page select id] [["2"]]]
+            expects.be: 'equal? @[sqliteExecute db sql [from :page select id] [[2]]]
         ]
-        close db
+        disconnect db
         unless null? failure -> throw to :string failure
     ]
 

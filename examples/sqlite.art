@@ -1,7 +1,7 @@
 import relative "../src/lib.art"!
 
 ; Execute a filtered query and render a terminal table; assertions check its rows.
-db: open.sqlite ":memory:"
+db: connect.sqlite ":memory:"
 
 failure: try [
     query db "CREATE TABLE users (id INTEGER, name TEXT, age INTEGER, active INTEGER)"
@@ -15,11 +15,11 @@ failure: try [
     ]
     compiled: to :sqliteQuery statement
     rows: sql.query: db compiled
-    ensure -> rows = [["1" "Ada"]]
+    ensure -> rows = [[1 "Ada"]]
     print tabular.header: ["ID" "Name"] rows
 ]
 
-close db
+disconnect db
 
 unless null? failure 
     -> throw to :string failure

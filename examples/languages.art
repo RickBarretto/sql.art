@@ -10,4 +10,4 @@ print tabular
         order.desc 'year
     ]
 
-close db
+disconnect db
