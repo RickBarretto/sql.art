@@ -3,7 +3,7 @@ import {src/lib.art}!
 
 describe "Schema and write API execution" [
     it "creates, inserts, updates, alters, queries and deletes" [
-        db: open.sqlite ":memory:"
+        db: connect.sqlite ":memory:"
         failure: try [
             ignored: sqliteExecute db sql [create :books [
                 column.primary id :integer
@@ -24,17 +24,17 @@ describe "Schema and write API execution" [
             ignored: sqliteExecute db sql [update :books [assign pages 400 where [id = 1]]]
             expects.be: 'equal? @[sqliteExecute db sql [from :books select title where [available = true] order id] [["River's Atlas"] ["Quiet Maps"]]]
             ignored: sqliteExecute db sql [delete :books [where [id = 2]]]
-            expects.be: 'equal? @[sqliteExecute db sql [from :books select count "*"] [["1"]]]
+            expects.be: 'equal? @[sqliteExecute db sql [from :books select count "*"] [[1]]]
             ignored: sqliteExecute db sql [alter :books -> remove pages]
             ignored: sqliteExecute db sql [alter :books -> rename :catalog]
             ignored: sqliteExecute db sql [drop :catalog]
         ]
-        close db
+        disconnect db
         unless null? failure -> throw to :string failure
     ]
 
     it "executes views, triggers and safely quoted schema values" [
-        db: open.sqlite ":memory:"
+        db: connect.sqlite ":memory:"
         failure: try [
             ignored: sqliteExecute db sql [create :books [column.primary id :integer column title :string column available :logical]]
             ignored: sqliteExecute db sql [create :loans [column bookId :integer reference bookId :books id]]
@@ -51,29 +51,29 @@ describe "Schema and write API execution" [
                 update :books [assign title "Borrowed" where [id = new\bookId]]
             ]]
             ignored: sqliteExecute db sql [insert :loans [columns bookId row [1]]]
-            expects.be: 'equal? @[sqliteExecute db sql [from :books select [available title]] [["0" "Borrowed"]]]
+            expects.be: 'equal? @[sqliteExecute db sql [from :books select [available title]] [[0 "Borrowed"]]]
             ignored: sqliteExecute db sql [drop.view :riverBooks]
         ]
-        close db
+        disconnect db
         unless null? failure -> throw to :string failure
     ]
 
     it "executes cross joins, sets and correlated subqueries" [
-        db: open.sqlite ":memory:"
+        db: connect.sqlite ":memory:"
         failure: try [
             ignored: sqliteExecute db sql [create :books [column id :integer column genre :string column pages :integer]]
             ignored: sqliteExecute db sql [insert :books [columns [id genre pages] row [1 "Poetry" 100] row [2 "Poetry" 200] row [3 "History" 300]]]
             expects.be: 'equal? @[sqliteExecute db sql [
                 from.as: b :books select b\id
                 where [b\pages > query [from.as: peer :books select.avg peer\pages where [peer\genre = b\genre]]]
-            ] [["2"]]]
-            expects.be: 'equal? @[sqliteExecute db sql [from.as: b :books cross.as: peer :books select count "*"] [["9"]]]
+            ] [[2]]]
+            expects.be: 'equal? @[sqliteExecute db sql [from.as: b :books cross.as: peer :books select count "*"] [[9]]]
             expects.be: 'equal? @[sqliteExecute db sql [combine.union [
                 sql [from :books select genre where [id = 1]]
                 sql [from :books select genre where [id = 2]]
             ]] [["Poetry"]]]
         ]
-        close db
+        disconnect db
         unless null? failure -> throw to :string failure
     ]
 ]

@@ -14,7 +14,7 @@ This repository is an Arturo package named `sql`, intended as an SQL builder. It
 
 ## Build, Test, and Development Commands
 
-Use Arturo 0.10.0 or newer, as required by `info.art`. Run commands from the repository root.
+Use Arturo 0.11.0 or newer, as required by `info.art`. Run commands from the repository root.
 
 - `arturo -p install unitt`: install the test runner; package metadata requires Unitt 3.1.1 or newer.
 - `unitt`: discover and run the specifications under `specs/`.

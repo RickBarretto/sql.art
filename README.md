@@ -34,7 +34,7 @@ SQL text separate from parameter values.
 - **Inspect:** build a statement once, then choose a dialect when compiling.
 
 > [!IMPORTANT]
-> Requires **Arturo 0.10.0+**. SQLite execution is included. For PostgreSQL,
+> Requires **Arturo 0.11.0+**. SQLite execution is included. For PostgreSQL,
 > compile the statement and pass the output to your own driver.
 
 [Quick start](#quick-start) · [Run a query](#run-a-query) ·
@@ -124,14 +124,14 @@ Use `sql.query:` with an open SQLite connection:
 ```art
 import {sql}!
 
-db: open.sqlite ":memory:"
+db: connect.sqlite ":memory:"
 failure: try [
     ignored: sql.query: db [create :books [column 'title :string]]
     ignored: sql.query: db [insert.columns: 'title :books -> row ["River Atlas"]]
     rows: sql.query: db [from :books select 'title]
     print tabular.header: ["Title"] rows
 ]
-close db
+disconnect db
 unless null? failure -> throw to :string failure
 ```
 

@@ -437,14 +437,14 @@ being replaced with a different operation. MySQL compilation is not implemented.
 This example closes the connection before rethrowing any error:
 
 ```art
-db: open.sqlite ":memory:"
+db: connect.sqlite ":memory:"
 failure: try [
     ignored: sql.query: db [create :books [column 'title :string]]
     ignored: sql.query: db [insert.columns: 'title :books -> row ["River Atlas"]]
     rows: sql.query: db [from :books select 'title]
     print tabular.header: ["Title"] rows
 ]
-close db
+disconnect db
 unless null? failure -> throw to :string failure
 ```
 

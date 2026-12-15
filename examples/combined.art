@@ -4,7 +4,7 @@ import relative "../src/lib.art"!
 ; Run with: arturo examples/combined.art
 ; Each example checks its results against an in-memory SQLite database.
 bonus: 2
-db: open.sqlite ":memory:"
+db: connect.sqlite ":memory:"
 failure: try [
     query db "CREATE TABLE orders (amount INTEGER)"
     query db {INSERT INTO orders VALUES (10), (10), (20)}
@@ -13,10 +13,10 @@ failure: try [
     ]
     compiled: to :sqliteQuery statement
     rows: sqliteExecute db compiled
-    ensure -> rows = [["12"]]
+    ensure -> rows = [[12]]
     print compiled\text
     inspect rows
 ]
-close db
+disconnect db
 unless null? failure -> throw to :string failure
 print "combined: passed"

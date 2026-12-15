@@ -9,7 +9,7 @@ define :customers []
 define :customerId []
 define :customerName []
 
-db: open.sqlite ":memory:"
+db: connect.sqlite ":memory:"
 failure: try [
     query db "CREATE TABLE customers (customerId INTEGER, customerName TEXT)"
     query db {INSERT INTO customers VALUES (1, 'Ada')}
@@ -58,7 +58,7 @@ failure: try [
 
     ; All six forms select the same row.
     loop @[words literals paths literalPaths strings types] 'statement [
-        ensure -> (sqliteExecute db statement) = [["1" "Ada"]]
+        ensure -> (sqliteExecute db statement) = [[1 "Ada"]]
     ]
 
     ; Reserved words need explicit identifiers: 'select and 'where are names here.
@@ -69,7 +69,7 @@ failure: try [
         from.as: sel 'select
         where [sel\id = 1]
     ]
-    ensure -> (sqliteExecute db keywords) = [["1" "Ada"]]
+    ensure -> (sqliteExecute db keywords) = [[1 "Ada"]]
 
     ; Strings in predicates are values. Parentheses also capture values explicitly.
     expectedName: "Ada"
@@ -80,9 +80,9 @@ failure: try [
     ]
     compiled: to :sqliteQuery values
     ensure -> compiled\params = ["hello" "Ada"]
-    ensure -> (sqliteExecute db compiled) = [["1" "hello"]]
+    ensure -> (sqliteExecute db compiled) = [[1 "hello"]]
 ]
 ; Always close the caller-owned connection, including after a failed assertion.
-close db
+disconnect db
 unless null? failure -> throw to :string failure
 print "identifiers: all six forms passed"
