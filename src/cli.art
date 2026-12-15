@@ -22,10 +22,10 @@ cliQuery: $[database :string statement outputFormat :string] [
     if empty? database -> throw "Database path must not be empty"
     ; Compile before opening so invalid statements cannot create database files.
     compiled: to :sqliteQuery statement
-    db: open.sqlite database
+    db: connect.sqlite database
     rows: []
     failure: try [rows: sql.query: db compiled]
-    closeFailure: try [close db]
+    closeFailure: try [disconnect db]
     unless null? failure -> throw failure\message
     unless null? closeFailure -> throw closeFailure\message
     if outputFormat = "json" -> return write.json rows null
