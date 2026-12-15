@@ -81,7 +81,7 @@ describe "Reference scope validation" [
 
 describe "Set operand scope" [
     it "executes ordered, paginated and CTE operands with independent parameters" [
-        db: open.sqlite ":memory:"
+        db: connect.sqlite ":memory:"
         failure: try [
             ignored: sqliteExecute db sql [create :books [column id :integer column title :string]]
             ignored: sqliteExecute db sql [insert :books [columns [id title] row [1 "A"] row [2 "B"] row [3 "C"]]]
@@ -103,7 +103,7 @@ describe "Set operand scope" [
                 sql [from :books select title where [id = 1]]
             ]] [["B"]]]
         ]
-        close db
+        disconnect db
         unless null? failure -> throw to :string failure
     ]
 ]

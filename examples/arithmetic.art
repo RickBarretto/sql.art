@@ -3,7 +3,7 @@ import relative "../src/lib.art"!
 ; Prefix arithmetic nests explicitly, preserving grouping in generated SQL.
 ; Run with: arturo examples/arithmetic.art
 ; Each example checks its results against an in-memory SQLite database.
-db: open.sqlite ":memory:"
+db: connect.sqlite ":memory:"
 failure: try [
     query db "CREATE TABLE orders (amount INTEGER, tax INTEGER)"
     query db {INSERT INTO orders VALUES (10, 2)}
@@ -12,10 +12,10 @@ failure: try [
     ]
     compiled: to :sqliteQuery statement
     rows: sqliteExecute db compiled
-    ensure -> rows = [["18"]]
+    ensure -> rows = [[18]]
     print compiled\text
     inspect rows
 ]
-close db
+disconnect db
 unless null? failure -> throw to :string failure
 print "arithmetic: passed"

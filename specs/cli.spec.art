@@ -28,7 +28,7 @@ describe "CLI execution" [
         expects.be: 'equal? @[read.json cliQuery ":memory:" statement "json" []]
         expects.be: 'equal? @[cliQuery ":memory:" statement "table" "No rows."]
         statement: cliStatement {from :sqlite_master select.count "*"} null
-        expects.be: 'equal? @[read.json cliQuery ":memory:" statement "json" [["0"]]]
+        expects.be: 'equal? @[read.json cliQuery ":memory:" statement "json" [[0]]]
         expects.be: 'equal? @[contains? cliQuery ":memory:" statement "table" "0" true]
     ]
 

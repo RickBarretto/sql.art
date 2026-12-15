@@ -1,6 +1,6 @@
 import {src/lib.art}!
 
-db: open.sqlite ":memory:"
+db: connect.sqlite ":memory:"
 failure: try [
     ignored: sql.query: db [create :books [
         column.primary 'id :integer
@@ -21,14 +21,14 @@ failure: try [
         order.desc 'publishedYear
         limit 10
     ]
-    ensure -> (sqliteExecute db statement) = [["River Atlas" "2024"]]
+    ensure -> (sqliteExecute db statement) = [["River Atlas" 2024]]
     composed: sql [
         from :books
         select coalesce [[nullif title ""] "Untitled"]
         select.as: 'nextYear + publishedYear 1
         where [publishedYear + 1 >= 2025]
     ]
-    ensure -> (sqliteExecute db composed) = [["River Atlas" "2025"]]
+    ensure -> (sqliteExecute db composed) = [["River Atlas" 2025]]
     correlated: sql [
         from.as: b :books select 'b\title
         where [exists query [from.as: peer :books select 'peer\id where [peer\id = b\id]]]
@@ -42,5 +42,5 @@ failure: try [
     ensure -> (sqliteExecute db combined) = [["Quiet Maps"] ["River Atlas"]]
     print tabular.header: ["Title" "Year"] sql.query: db statement
 ]
-close db
+disconnect db
 unless null? failure -> throw to :string failure

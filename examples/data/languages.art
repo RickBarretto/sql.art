@@ -1,6 +1,6 @@
 import relative "../../src/lib.art"!
 
-db: open.sqlite ":memory:"
+db: connect.sqlite ":memory:"
 failure: try [
     ignored: sql.query: db [create :languages [
         column 'name :string
@@ -17,6 +17,6 @@ failure: try [
 
 ]
 unless null? failure [
-    close db
+    disconnect db
     throw to :string failure
 ]

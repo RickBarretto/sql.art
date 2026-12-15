@@ -3,7 +3,7 @@ import {src/lib.art}!
 
 describe "SQL query attribute" [
     it "executes blocks, dictionaries and compiled statements and composes with tabular" [
-        db: open.sqlite ":memory:"
+        db: connect.sqlite ":memory:"
         failure: try [
             expects.be: 'equal? @[sql.query: db [create :books [
                 column title :string column available :logical
@@ -36,9 +36,9 @@ describe "SQL query attribute" [
             executionError: try [ignored: sql.query: db [from :missing select title]]
             expects.be: 'equal? @[type executionError :error]
             ; Execution errors do not close the caller's connection.
-            expects.be: 'equal? @[query db "SELECT 1" [["1"]]]
+            expects.be: 'equal? @[query db "SELECT 1" [[1]]]
         ]
-        close db
+        disconnect db
         unless null? failure -> throw to :string failure
     ]
 
@@ -47,7 +47,7 @@ describe "SQL query attribute" [
             failure: try [ignored: sql.query: invalidDb [from :books select title]]
             expects.be: 'equal? @[type failure :error]
         ]
-        db: open.sqlite ":memory:"
+        db: connect.sqlite ":memory:"
         failure: try [
             loop @["SELECT 1" 1 to :postgresQuery sql [from :books select title]] 'invalidStatement [
                 invalidError: try [ignored: sql.query: db invalidStatement]
@@ -56,14 +56,14 @@ describe "SQL query attribute" [
             invalidError: try [ignored: sql #[kind: "select"]]
             expects.be: 'equal? @[type invalidError :error]
         ]
-        close db
+        disconnect db
         unless null? failure -> throw to :string failure
     ]
 ]
 
 describe "SQLite execution adapter" [
     it "executes dictionaries and compiled queries with SQLite booleans" [
-        db: open.sqlite ":memory:"
+        db: connect.sqlite ":memory:"
         failure: try [
             query db {CREATE TABLE users (id INTEGER, name TEXT, active INTEGER)}
             query db {INSERT INTO users VALUES (1, 'Ada', 1), (2, 'Bob', 0), (3, 'Cy', 1)}
@@ -89,15 +89,15 @@ describe "SQLite execution adapter" [
                 ] []]
             expects.be: 'equal? @[sqliteExecute db sql [
                     select ['id] from 'users orderBy ['id]
-                ] [["1"] ["2"] ["3"]]]
+                ] [[1] [2] [3]]]
             executionError: try [ignored: sqliteExecute db sql [select [*] from 'missing]]
             expects.be: 'equal? @[type executionError :error]
             invalidError: try [ignored: sqliteExecute db "SELECT 1"]
             expects.be: 'equal? @[type invalidError :error]
             ; Failed queries leave the caller's connection usable.
-            expects.be: 'equal? @[query db "SELECT 1" [["1"]]]
+            expects.be: 'equal? @[query db "SELECT 1" [[1]]]
         ]
-        close db
+        disconnect db
         unless null? failure -> throw to :string failure
     ]
 ]
